@@ -11,6 +11,9 @@ import { bindKeyboard, bindTouch, clearInput, readInput } from "./ui/input.js";
 import { createView, draw, react, resize, startLevel } from "./ui/render.js";
 import { THEMES } from "./ui/scenery.js";
 import { load, save } from "./ui/storage.js";
+import { icon, mountIcons } from "./ui/icons.js";
+
+mountIcons();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -58,8 +61,8 @@ function renderTitle() {
 function renderMap() {
   const t = totals(progress);
   $("totals").innerHTML = `<span class="chip">★ ${t.stars}/${t.maxStars}</span>
-    <span class="chip">🏮 ${t.cleared}/${t.levels} màn</span>
-    <span class="chip">🧸 Tò he ${t.secrets}/${t.levels}</span>
+    <span class="chip">${icon("flag", 14)}${t.cleared}/${t.levels} màn</span>
+    <span class="chip">${icon("gift", 14)}Tò he ${t.secrets}/${t.levels}</span>
     <span class="chip">${esc(titleFor(progress))}</span>`;
   $("worlds").innerHTML = WORLDS.map((w) => {
     const th = THEMES[w.theme];
@@ -73,9 +76,9 @@ function renderMap() {
         const i = LEVELS.indexOf(l);
         const open = isUnlocked(progress, i);
         const r = progress.levels[l.id];
-        const meta = r ? `Kỷ lục ${clock(r.best)} · 🌰 ${r.seeds}/${l.seeds.length}${r.secret ? " · 🧸" : ""}` : open ? "Chưa chơi" : "🔒 Hoàn thành màn trước";
+        const meta = r ? `Kỷ lục ${clock(r.best)} · ${r.seeds}/${l.seeds.length} hạt sen${r.secret ? " · có tò he" : ""}` : open ? "Chưa chơi" : `${icon("lock", 12)} Hoàn thành màn trước`;
         return `<button class="lv${l.chase ? " chase" : ""}" data-level="${l.id}" ${open ? "" : "disabled"}>
-          <span class="num">${l.chase ? "⚡" : l.index + 1}</span>
+          <span class="num">${l.chase ? icon("zap", 16) : l.index + 1}</span>
           <span class="name">${esc(l.name)}<span class="meta">${meta}</span></span>
           <span>${r ? stars(r.stars) : ""}</span>
         </button>`;
@@ -102,7 +105,7 @@ function play(id) {
   view ??= createView($("canvas"));
   resize(view);
   startLevel(view, run);
-  $("hud-name").textContent = `${level.chase ? "⚡ " : ""}${level.name}`;
+  $("hud-name").innerHTML = `${level.chase ? icon("zap", 16) : ""}${esc(level.name)}`;
   $("hud-par").textContent = `/ ${clock(level.par)}`;
   paused = false;
   resultShown = false;
@@ -163,9 +166,9 @@ function onEvents(ev) {
       case "land": if (e.impact > 300) sfx.land(e.impact, e.form); break;
       case "pad": sfx.pad(); break;
       case "seed": sfx.seed(); break;
-      case "secret": sfx.secret(); banner("🧸 Tìm thấy tò he bí mật!", "Một con tò he sặc sỡ cho bộ sưu tập.", 2400); break;
+      case "secret": sfx.secret(); banner("Tìm thấy tò he bí mật", "Một con tò he sặc sỡ cho bộ sưu tập.", 2400); break;
       case "form": sfx.form(); banner(FORMS[e.form].name, FORM_TEXT[e.form], 3200); break;
-      case "checkpoint": sfx.checkpoint(); banner("🏮 Điểm hồi sinh", "Ngã thì quay lại đây.", 1600); break;
+      case "checkpoint": sfx.checkpoint(); banner("Điểm hồi sinh", "Ngã thì quay lại đây.", 1600); break;
       case "break": sfx.break(); break;
       case "thud": if (Math.abs(e.x - run.p.x) < 400) sfx.thud(); break;
       case "death": sfx.death(); break;
@@ -196,22 +199,22 @@ function finish() {
   const lastOfWorld = run.level.index === world.levels.length - 1;
   const ending = !next;
   openModal(`
-    <h2>${ending ? "🎉 Về tới Mũi Cà Mau!" : lastOfWorld ? `🎉 Qua khỏi ${esc(world.name)}!` : "Tới cổng làng!"}</h2>
+    <h2>${ending ? "Về tới Mũi Cà Mau" : lastOfWorld ? `Qua khỏi ${esc(world.name)}` : "Tới cổng làng"}</h2>
     <p class="muted">${esc(run.level.name)}${progress.name ? ` · ${esc(progress.name)}` : ""}</p>
     <div class="big-stars">${"<span class=\"on\">★</span>".repeat(sum.stars)}<span class="stars"><span class="off">${"★".repeat(3 - sum.stars)}</span></span></div>
     <ul class="result">
-      <li><span>⭐ Tới cổng làng</span><b>✓</b></li>
-      <li><span>⏱ Thời gian (chuẩn ${clock(sum.par)})</span><b class="${sum.fast ? "good" : ""}">${clock(sum.time)} ${sum.fast ? "✓" : ""}</b></li>
-      <li><span>🌰 Hạt sen</span><b class="${sum.allSeeds ? "good" : ""}">${sum.seeds}/${sum.seedTotal} ${sum.allSeeds ? "✓" : ""}</b></li>
-      <li><span>🧸 Tò he bí mật</span><b>${sum.secret ? "Đã tìm thấy!" : "Chưa thấy…"}</b></li>
-      <li><span>💫 Số lần ngã</span><b>${sum.deaths}</b></li>
+      <li><span>${icon("flag")}Tới cổng làng</span><b class="good">${icon("check")}</b></li>
+      <li><span>${icon("timer")}Thời gian (chuẩn ${clock(sum.par)})</span><b class="${sum.fast ? "good" : ""}">${clock(sum.time)}${sum.fast ? icon("check") : ""}</b></li>
+      <li><span>${icon("seed")}Hạt sen</span><b class="${sum.allSeeds ? "good" : ""}">${sum.seeds}/${sum.seedTotal}${sum.allSeeds ? icon("check") : ""}</b></li>
+      <li><span>${icon("gift")}Tò he bí mật</span><b>${sum.secret ? "Đã tìm thấy" : "Chưa thấy"}</b></li>
+      <li><span>${icon("fall")}Số lần ngã</span><b>${sum.deaths}</b></li>
     </ul>
-    ${res.newBest && !res.firstClear ? `<p class="good">Kỷ lục mới!</p>` : ""}
+    ${res.newBest && !res.firstClear ? `<p class="good">Kỷ lục mới</p>` : ""}
     ${ending ? `<p>Bé Bưởi đã nằm ngay ngắn giữa mâm ngũ quả của bà. Chúc mừng năm mới!</p>` : ""}
     <div class="actions">
-      ${next ? `<button class="btn primary" id="next-btn">Màn tiếp →</button>` : ""}
-      <button class="btn" id="again-btn">↻ Chơi lại</button>
-      <button class="btn" id="map-btn">🗺 Bản đồ</button>
+      ${next ? `<button class="btn primary" id="next-btn">Màn tiếp${icon("next")}</button>` : ""}
+      <button class="btn" id="again-btn">${icon("rotate")}Chơi lại</button>
+      <button class="btn" id="map-btn">${icon("map")}Bản đồ</button>
     </div>`);
   if (next) $("next-btn").onclick = () => play(next.id);
   $("again-btn").onclick = () => play(sum.id);
@@ -228,12 +231,12 @@ function pause() {
 
 function pauseMenu() {
   openModal(`<h2>Tạm dừng</h2>
-    <p class="muted">${esc(run.level.name)} · ⏱ ${clock(run.t)} · 🌰 ${run.seedCount}/${run.level.seeds.length}</p>
+    <p class="muted">${esc(run.level.name)} · ${clock(run.t)} · ${run.seedCount}/${run.level.seeds.length} hạt sen</p>
     <div class="actions">
-      <button class="btn primary" id="resume-btn">▶ Tiếp tục</button>
-      <button class="btn" id="restart-btn">↻ Chơi lại</button>
-      <button class="btn" id="opt-btn">⚙ Cài đặt</button>
-      <button class="btn" id="quit-btn">🗺 Bản đồ</button>
+      <button class="btn primary" id="resume-btn">${icon("play")}Tiếp tục</button>
+      <button class="btn" id="restart-btn">${icon("rotate")}Chơi lại</button>
+      <button class="btn" id="opt-btn">${icon("settings")}Cài đặt</button>
+      <button class="btn" id="quit-btn">${icon("map")}Bản đồ</button>
     </div>`);
   $("resume-btn").onclick = resume;
   $("restart-btn").onclick = () => play(run.level.id);
@@ -273,24 +276,24 @@ function howTo() {
     <ol class="howto">
       <li><b>Lăn và nảy.</b> ← → (hoặc A D) để lăn, Space / ↑ để nảy. Giữ nút lâu thì nảy cao, nhả sớm thì nảy thấp. Vừa rời mép vẫn kịp nảy.</li>
       <li><b>Về tới cổng làng</b> ở cuối màn. Cột đèn lồng là điểm hồi sinh.</li>
-      <li><b>Ba sao:</b> tới đích, về kịp thời gian chuẩn, nhặt đủ hạt sen 🌰.</li>
-      <li><b>Mỗi màn giấu một con tò he 🧸.</b> Thử đi vào những bức tường trông là lạ.</li>
-      <li><b>Trống đồng</b> bật bạn lên rất cao. <b>Chông tre</b>, chày giã gạo và đá lở thì tránh xa!</li>
+      <li><b>Ba sao:</b> tới đích, về kịp thời gian chuẩn, nhặt đủ hạt sen.</li>
+      <li><b>Mỗi màn giấu một con tò he.</b> Thử đi vào những bức tường trông là lạ.</li>
+      <li><b>Trống đồng</b> bật bạn lên rất cao. <b>Chông tre</b>, chày giã gạo và đá lở thì tránh xa.</li>
     </ol>
     <div class="forms">
-      <div><b>🪨 Bưởi Đá</b><br>Nhặt viên cuội. Nặng, chìm dưới nước, đập vỡ gạch nứt, đứng vững trước gió.</div>
-      <div><b>🎈 Bưởi Bóng</b><br>Nhặt bóng bay. Rơi chậm, nổi vọt lên, cưỡi gió đi rất xa.</div>
-      <div><b>🍙 Bưởi Xôi</b><br>Nhặt nắm xôi. Dính vào tường: giữ phím về phía tường để leo.</div>
-      <div><b>🥥 Gáo nước giếng</b><br>Rửa sạch, trở lại là quả bưởi bình thường.</div>
+      <div><b>Bưởi Đá</b><br>Nhặt viên cuội. Nặng, chìm dưới nước, đập vỡ gạch nứt, đứng vững trước gió.</div>
+      <div><b>Bưởi Bóng</b><br>Nhặt bóng bay. Rơi chậm, nổi vọt lên, cưỡi gió đi rất xa.</div>
+      <div><b>Bưởi Xôi</b><br>Nhặt nắm xôi. Dính vào tường: giữ phím về phía tường để leo.</div>
+      <div><b>Gáo nước giếng</b><br>Rửa sạch, trở lại là quả bưởi bình thường.</div>
     </div>
-    <div class="actions"><button class="btn primary" id="ok-btn">Đã hiểu!</button></div>`);
+    <div class="actions"><button class="btn primary" id="ok-btn">Đã hiểu</button></div>`);
   $("ok-btn").onclick = closeModal;
   $("ok-btn").focus();
 }
 
 function settings(back = closeModal) {
   const s = progress.settings;
-  openModal(`<h2>⚙ Cài đặt</h2>
+  openModal(`<h2>Cài đặt</h2>
     <label class="setting">Âm thanh <input type="checkbox" id="set-sound" ${s.sound ? "checked" : ""}></label>
     <label class="setting">Rung màn hình${reducedMotion ? " (máy đang giảm chuyển động)" : ""} <input type="checkbox" id="set-shake" ${s.shake ? "checked" : ""}></label>
     <label class="setting">Nút cảm ứng

@@ -34,7 +34,7 @@ The browser check is a headless Chrome script driven over the DevTools protocol.
 - **Name:** a name with markup is shown escaped.
 - **Map:** only level 1 is open.
 - **Controls:**
-  - Holding → (desktop) or pressing the on-screen ▶ (phone) rolls the hero right.
+  - Holding → (desktop) or pressing the on-screen right chevron (phone) rolls the hero right.
   - Space makes it jump.
 - **A full level:**
   - The saved route for 1-1 is replayed through the page with `?debug` (`__bn.freeze()` and

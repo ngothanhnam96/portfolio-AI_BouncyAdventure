@@ -15,14 +15,14 @@
       <div class="title-card">
         <div class="hero-logo" aria-hidden="true"><span class="ball"><span class="leaf"></span><span class="face"></span></span><span class="shadow"></span></div>
         <h1>Bưởi <span>Nảy</span></h1>
-        <p class="sub">Hành trình ba miền · Sa Pa → Mũi Cà Mau</p>
+        <p class="sub">Hành trình ba miền · Sa Pa đến Mũi Cà Mau</p>
         <p class="story">Mâm ngũ quả của bà ngoại ở Cà Mau còn thiếu đúng một quả bưởi. Bé Bưởi lăn khỏi xe hàng ở chợ Sa Pa và quyết tâm tự nảy về nhà kịp Tết!</p>
         <p id="greeting" class="greeting"></p>
         <label class="name-field">Tên của bạn <input id="name-input" maxlength="16" autocomplete="nickname" placeholder="Nhập tên…"></label>
         <div class="actions">
-          <button class="btn primary big" id="play-btn">▶ Chơi</button>
-          <button class="btn" id="howto-btn">❓ Cách chơi</button>
-          <button class="btn" id="settings-btn">⚙ Cài đặt</button>
+          <button class="btn primary big" id="play-btn"><span data-icon="play" data-size="18"></span>Chơi</button>
+          <button class="btn" id="howto-btn"><span data-icon="help"></span>Cách chơi</button>
+          <button class="btn" id="settings-btn"><span data-icon="settings"></span>Cài đặt</button>
         </div>
       </div>
       <footer class="foot">Vẽ hoàn toàn bằng code trên canvas, âm thanh tổng hợp bằng WebAudio. Không cần cài đặt.</footer>
@@ -30,7 +30,7 @@
 
     <section id="map" class="screen" hidden>
       <header class="map-head">
-        <button class="icon-btn" id="map-back" aria-label="Về màn hình chính">←</button>
+        <button class="icon-btn" id="map-back" aria-label="Về màn hình chính"><span data-icon="back" data-size="18"></span></button>
         <h2>Bản đồ hành trình</h2>
         <div id="totals" class="totals"></div>
       </header>
@@ -39,11 +39,11 @@
 
     <section id="play" class="screen" hidden>
       <div class="hud">
-        <button class="icon-btn" id="pause-btn" aria-label="Tạm dừng">⏸</button>
+        <button class="icon-btn" id="pause-btn" aria-label="Tạm dừng"><span data-icon="pause" data-size="18"></span></button>
         <strong id="hud-name" class="hud-name"></strong>
-        <span class="hud-item" title="Thời gian / thời gian chuẩn">⏱ <b id="hud-time">0:00.0</b><small id="hud-par"></small></span>
-        <span class="hud-item" title="Hạt sen">🌰 <b id="hud-seeds">0/0</b></span>
-        <span class="hud-item" title="Số lần ngã">💫 <b id="hud-deaths">0</b></span>
+        <span class="hud-item" title="Thời gian / thời gian chuẩn"><span data-icon="timer"></span><b id="hud-time">0:00.0</b><small id="hud-par"></small></span>
+        <span class="hud-item" title="Hạt sen"><span data-icon="seed"></span><b id="hud-seeds">0/0</b></span>
+        <span class="hud-item" title="Số lần ngã"><span data-icon="fall"></span><b id="hud-deaths">0</b></span>
         <span class="hud-item form" id="hud-form" title="Hình dạng hiện tại">Bưởi</span>
       </div>
       <div class="stage">
@@ -52,12 +52,12 @@
       </div>
       <div id="touch" class="touch" hidden>
         <div class="pad-left">
-          <button class="tbtn" data-key="left" aria-label="Sang trái">◀</button>
-          <button class="tbtn" data-key="right" aria-label="Sang phải">▶</button>
+          <button class="tbtn" data-key="left" aria-label="Sang trái"><span data-icon="left" data-size="28"></span></button>
+          <button class="tbtn" data-key="right" aria-label="Sang phải"><span data-icon="right" data-size="28"></span></button>
         </div>
         <div class="pad-right">
-          <button class="tbtn small" data-key="down" aria-label="Xuống">▼</button>
-          <button class="tbtn jump" data-key="jump" aria-label="Nảy">⤒</button>
+          <button class="tbtn small" data-key="down" aria-label="Xuống"><span data-icon="down" data-size="22"></span></button>
+          <button class="tbtn jump" data-key="jump" aria-label="Nảy"><span data-icon="up" data-size="32"></span></button>
         </div>
       </div>
       <p class="keys-hint">← → lăn · Space / ↑ nảy (giữ lâu nảy cao) · ↓ xuống khỏi gờ tre · P tạm dừng</p>
