@@ -11,6 +11,7 @@ import { bindKeyboard, bindTouch, clearInput, readInput } from "./ui/input.js";
 import { createView, draw, react, resize, startLevel } from "./ui/render.js";
 import { THEMES } from "./ui/scenery.js";
 import { load, save } from "./ui/storage.js";
+import { confettiHtml } from "./ui/confetti.js";
 import { icon, mountIcons } from "./ui/icons.js";
 import { paintWorldArt, startTitleScene } from "./ui/titlescene.js";
 
@@ -203,15 +204,16 @@ function finish() {
   const lastOfWorld = run.level.index === world.levels.length - 1;
   const ending = !next;
   openModal(`
+    ${sum.stars >= 2 && !reducedMotion ? confettiHtml(sum.time * 10 | 0, sum.stars === 3 ? 44 : 20) : ""}
     <h2>${ending ? "Về tới Mũi Cà Mau" : lastOfWorld ? `Qua khỏi ${esc(world.name)}` : "Tới cổng làng"}</h2>
     <p class="muted">${esc(run.level.name)}${progress.name ? ` · ${esc(progress.name)}` : ""}</p>
     <div class="big-stars">${"<span class=\"on\">★</span>".repeat(sum.stars)}<span class="stars"><span class="off">${"★".repeat(3 - sum.stars)}</span></span></div>
     <ul class="result">
-      <li><span>${icon("flag")}Tới cổng làng</span><b class="good">${icon("check")}</b></li>
-      <li><span>${icon("timer")}Thời gian (chuẩn ${clock(sum.par)})</span><b class="${sum.fast ? "good" : ""}">${clock(sum.time)}${sum.fast ? icon("check") : ""}</b></li>
-      <li><span>${icon("seed")}Hạt sen</span><b class="${sum.allSeeds ? "good" : ""}">${sum.seeds}/${sum.seedTotal}${sum.allSeeds ? icon("check") : ""}</b></li>
-      <li><span>${icon("gift")}Tò he bí mật</span><b>${sum.secret ? "Đã tìm thấy" : "Chưa thấy"}</b></li>
-      <li><span>${icon("fall")}Số lần ngã</span><b>${sum.deaths}</b></li>
+      <li style="--i:0"><span>${icon("flag")}Tới cổng làng</span><b class="good">${icon("check")}</b></li>
+      <li style="--i:1"><span>${icon("timer")}Thời gian (chuẩn ${clock(sum.par)})</span><b class="${sum.fast ? "good" : ""}">${clock(sum.time)}${sum.fast ? icon("check") : ""}</b></li>
+      <li style="--i:2"><span>${icon("seed")}Hạt sen</span><b class="${sum.allSeeds ? "good" : ""}">${sum.seeds}/${sum.seedTotal}${sum.allSeeds ? icon("check") : ""}</b></li>
+      <li style="--i:3"><span>${icon("gift")}Tò he bí mật</span><b>${sum.secret ? "Đã tìm thấy" : "Chưa thấy"}</b></li>
+      <li style="--i:4"><span>${icon("fall")}Số lần ngã</span><b>${sum.deaths}</b></li>
     </ul>
     ${res.newBest && !res.firstClear ? `<p class="good">Kỷ lục mới</p>` : ""}
     ${ending ? `<p>Bé Bưởi đã nằm ngay ngắn giữa mâm ngũ quả của bà. Chúc mừng năm mới!</p>` : ""}
@@ -360,6 +362,7 @@ if (params.has("debug")) {
     get progress() { return progress; },
     play,
     finish: () => { if (run) run.finished = true; },
+    showFinish: finish,
     freeze: (on = true) => { frozen = on; },
     /** Steps the current run `n` times with one held input, as if the keys were held. */
     step: (input, n = 1) => {

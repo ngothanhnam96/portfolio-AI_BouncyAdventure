@@ -131,3 +131,9 @@ tests/support/solver.js        the search bot
   - Moving sideways in mid-air only counts within 4 tiles of such a place.
 - **Saved routes:** `scripts/solve.mjs` tries a few step sizes and weights and saves the first
   route it finds.
+
+## Second pass
+
+- **Floaters** (`src/ui/floaters.js`): a seed shows the running count, a secret, a checkpoint or a new form says so in a short outlined word that rises and fades above the spot.
+- **Sparkles as light**: seed, secret, checkpoint, form, pad and finish particles are drawn with `lighter` and a soft halo, and a seed adds a quick bloom.
+- **Result card**: filled stars are gold with a glow, the rows slide in one after another, and two or three stars drop confetti (`src/ui/confetti.js`). Reduced motion skips the confetti.
