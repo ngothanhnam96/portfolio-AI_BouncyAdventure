@@ -162,7 +162,7 @@ function soil(T_, depth) {
   const key = `${T_.ground}|${depth}`;
   let v = SOIL.get(key);
   if (!v) {
-    v = { base: mix(T_.ground, "#1c1008", depth * 0.05), dark: mix(T_.ground2, "#0c0604", depth * 0.05), light: mix(T_.ground, "#ffe6b0", 0.16 - depth * 0.012) };
+    v = { base: mix(T_.ground, "#1c1008", depth * 0.035), dark: mix(T_.ground2, "#0c0604", depth * 0.035), light: mix(T_.ground, "#ffe6b0", 0.16 - depth * 0.012) };
     SOIL.set(key, v);
   }
   return v;
@@ -203,6 +203,13 @@ function drawEarth(ctx, at, solidish, c, r, x, y, T_) {
     }
     ctx.fillStyle = mix(T_.top, "#ffffff", 0.32);
     ctx.fillRect(x, y, T + 0.5, 2);
+    if (T_.brick) {
+      // Brick, not turf: joints instead of blades, so nothing here reads as a spike.
+      ctx.fillStyle = "rgba(60,20,10,0.35)";
+      ctx.fillRect(x + 15 + ((c + r) % 2) * 8, y + 2, 2, 6);
+      ctx.fillRect(x, y + 4, T, 1);
+      return;
+    }
     ctx.fillStyle = T_.top;
     for (let k = 0; k < 5; k++) {
       const bx = x + k * 6.4 + ((n >> (k + 2)) % 3);
@@ -688,6 +695,67 @@ function drawChase(ctx, run, view, t) {
 
 // ----------------------------------------------------------------------------- frame
 
+/** The y of the first solid tile under the hero within `reach` px, or null while it is airborne. */
+export function groundBelow(run, reach = 140) {
+  const L = run.level;
+  const c = Math.floor(run.p.x / T);
+  if (c < 0 || c >= L.W) return null;
+  for (let y = run.p.y + R; y <= run.p.y + R + reach; y += 4) {
+    const r = Math.floor(y / T);
+    if (r < 0 || r >= L.H) continue;
+    const i = r * L.W + c;
+    if (!run.broken.has(i) && SOLID.has(L.grid[i])) return r * T;
+  }
+  return null;
+}
+
+/** A soft contact shadow that tightens and darkens as the hero comes down to the ground. */
+function drawContactShadow(ctx, run) {
+  if (!run.p.alive) return;
+  const gy = groundBelow(run);
+  if (gy === null) return;
+  const gap = Math.max(0, gy - (run.p.y + R));
+  const k = 1 - gap / 140;
+  ctx.fillStyle = `rgba(20,10,0,${0.1 + 0.28 * k})`;
+  ctx.beginPath();
+  ctx.ellipse(run.p.x, gy + 1.5, 7 + 8 * k, 2 + 1.6 * k, 0, 0, TAU);
+  ctx.fill();
+}
+
+const GRADE = { sapa: "130,185,255,0.05", trung: "255,160,70,0.09", tay: "255,225,140,0.05" };
+
+/** Screen-space finish: a gentle colour grade, slow light shafts from the sun, a soft vignette. */
+function drawFinish(ctx, view, theme, camX, t) {
+  const { vw, vh } = view;
+  ctx.fillStyle = `rgba(${GRADE[theme] ?? GRADE.sapa})`;
+  ctx.fillRect(0, 0, vw, vh);
+  const sun = THEMES[theme].sun;
+  const sx = vw * sun.x - camX * 0.01;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 3; i++) {
+    const sway = Math.sin(t * 0.25 + i * 2.1) * 18;
+    const a = ctx.createLinearGradient(sx, 0, sx + (i - 1) * 110, vh);
+    a.addColorStop(0, `rgba(${sun.glow},0.07)`);
+    a.addColorStop(0.55, `rgba(${sun.glow},0.02)`);
+    a.addColorStop(0.8, `rgba(${sun.glow},0)`);
+    ctx.fillStyle = a;
+    ctx.beginPath();
+    ctx.moveTo(sx - 12, 0);
+    ctx.lineTo(sx + 12, 0);
+    ctx.lineTo(sx + (i - 1) * 190 + 50 + sway, vh);
+    ctx.lineTo(sx + (i - 1) * 190 - 50 + sway, vh);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  const v = ctx.createRadialGradient(vw / 2, vh / 2, vh * 0.45, vw / 2, vh / 2, vh * 1.05);
+  v.addColorStop(0, "rgba(8,14,10,0)");
+  v.addColorStop(1, "rgba(8,14,10,0.34)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, vw, vh);
+}
+
 export function draw(view, run, dt, t) {
   const { ctx, dpr, scale } = view;
   updateEffects(view, run, dt);
@@ -709,14 +777,20 @@ export function draw(view, run, dt, t) {
   const r1 = Math.floor((camY + view.vh) / T) + 1;
   drawTiles(ctx, run, c0, c1, r0, r1, t, T_);
   drawThings(ctx, run, t, T_, camX, camX + view.vw);
+  drawContactShadow(ctx, run);
   drawHero(ctx, view, run, t);
   for (const q of view.particles) {
-    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    const k = Math.max(0, q.life / q.max);
+    ctx.globalAlpha = Math.min(1, k * 1.4);
     ctx.fillStyle = q.color;
-    ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, (q.size / 2) * (0.45 + 0.55 * k), 0, TAU);
+    ctx.fill();
   }
   ctx.globalAlpha = 1;
   drawChase(ctx, run, view, t);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  drawFinish(ctx, view, theme, camX, t);
   if (view.flash > 0) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     ctx.fillStyle = `rgba(255,255,255,${view.flash * 0.6})`;

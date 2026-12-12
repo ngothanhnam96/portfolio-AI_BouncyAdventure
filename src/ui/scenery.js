@@ -17,7 +17,7 @@ export const THEMES = {
     far: "#c98a5a", mid: "#a9563a", near: "#7a3826",
     ground: "#d9a441", ground2: "#b98430", top: "#b2462e", top2: "#8a3322",
     ledge: "#8a5a2c", water: "rgba(60,140,175,0.62)", waterTop: "#bfe6f2",
-    accent: "#ffcf4a", front: "#5b3a22",
+    accent: "#ffcf4a", front: "#5b3a22", brick: true,
     sun: { x: 0.8, y: 92, color: "#fff0b8", glow: "255,206,120", r: 36 },
   },
   tay: {
