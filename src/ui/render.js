@@ -1,6 +1,7 @@
 // Draws a run on a canvas: background, tiles, things, the hero, particles. Also owns the
 // camera (look-ahead, smoothing, shake) and the squash-and-stretch, which are only for show.
 
+import { floaterFor, floaterLook } from "./floaters.js";
 import { MOVER, PESTLE, moverAt, pestleAt } from "../core/level.js";
 import { hash, rng } from "../core/rng.js";
 import { R, SOLID, TILE as T } from "../core/tiles.js";
@@ -45,6 +46,7 @@ export function startLevel(view, run) {
   view.level = run.level;
   view.scenery = buildScenery(run.level.theme, run.level.id);
   view.particles = [];
+  view.floaters = [];
   view.random = rng(hash(run.level.id));
   view.squash = 0;
   const p = run.p;
@@ -69,6 +71,8 @@ export function react(view, ev, run, shakeOn) {
   const theme = THEMES[run.level.theme];
   const near = (x, y) => Math.abs(x - run.p.x) < 420 && Math.abs(y - run.p.y) < 300;
   for (const e of ev) {
+    const word = floaterFor(e, run);
+    if (word) (view.floaters ??= []).push(word);
     switch (e.type) {
       case "land":
         view.squash = Math.min(0.45, e.impact / 1500);
@@ -130,6 +134,8 @@ function updateEffects(view, run, dt) {
     q.y += q.vy * dt;
   }
   view.particles = view.particles.filter((q) => q.life > 0);
+  for (const f of view.floaters ?? []) f.age += dt;
+  view.floaters = (view.floaters ?? []).filter((f) => floaterLook(f.age));
   view.squash += (0 - view.squash) * Math.min(1, dt * 12);
   view.flash = Math.max(0, view.flash - dt);
   view.cam.shake = Math.max(0, view.cam.shake - dt * 30);
@@ -786,6 +792,25 @@ export function draw(view, run, dt, t) {
     ctx.beginPath();
     ctx.arc(q.x, q.y, (q.size / 2) * (0.45 + 0.55 * k), 0, TAU);
     ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const f of view.floaters ?? []) {
+    const look = floaterLook(f.age);
+    if (!look) continue;
+    ctx.save();
+    ctx.translate(f.x, f.y + look.rise);
+    ctx.scale(look.scale, look.scale);
+    ctx.globalAlpha = look.alpha;
+    ctx.font = `700 ${f.size}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(20, 28, 14, .75)";
+    ctx.strokeText(f.text, 0, 0);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, 0, 0);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
   drawChase(ctx, run, view, t);
