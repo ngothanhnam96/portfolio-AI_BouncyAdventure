@@ -15,7 +15,8 @@ src/core/                      pure rules, no DOM
   levels/                      the three worlds as text maps
 src/ui/                        canvas, sound, input, storage
   render.js                    camera, tiles, things, hero, particles, chase fronts
-  scenery.js                   world colours and parallax backgrounds
+  scenery.js                   world colours, sun, parallax backgrounds, terraces, clouds
+  titlescene.js                the live title backdrop and the map's world postcards
 scripts/solve.mjs              finds and saves the bot routes
 tests/support/solver.js        the search bot
 ```
@@ -94,6 +95,21 @@ tests/support/solver.js        the search bot
 - **Drawing:** every frame draws the background layers (parallax 0.12 / 0.3 / 0.55), the
   visible tiles (water first, one rectangle per run), the things, the hero, particles and the
   chase front.
+- **Backdrop:** each world has a sun with a bloom, a jagged distant ridge hazed toward the sky
+  (the haze fades at both ends), a mid layer (Sa Pa's rice terraces follow the ridge in
+  alternating paddy and water, Huế has roofs, the delta has palms), near props and shaded
+  clouds. Colours are blended with `mix()`, so theme colours must be `#rrggbb`.
+- **Ground:** soil darkens with how far it sits below the surface (up to 8 tiles), edges against
+  open air are lit on the left and shaded on the right and underneath, pebbles and flecks come
+  from each tile's hash, and the grass lip hangs in scallops with blades. A theme with `brick`
+  (Huế) gets joints instead of blades, because red blades read as the cream hazard spikes.
+- **Finish:** a contact shadow under the hero that tightens as it lands, round shrinking
+  particles, a gentle colour grade per world, slow light shafts from the sun that fade out
+  before the ground, and a soft vignette.
+- **Title and map:** the title sits on the game's own Sa Pa world scrolling behind a frosted
+  card, and each world on the map has a postcard header painted with its own scenery. Both call
+  the in-game backdrop and earth drawing, so they cannot drift. Reduced motion gets one still
+  frame of the title.
 - **Camera:** leads by 0.45 s of velocity and eases toward the hero.
 - **Squash and stretch:** squash comes from landing and jumping, stretch from vertical speed.
 
