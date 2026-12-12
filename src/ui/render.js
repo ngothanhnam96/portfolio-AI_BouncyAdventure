@@ -4,7 +4,7 @@
 import { MOVER, PESTLE, moverAt, pestleAt } from "../core/level.js";
 import { hash, rng } from "../core/rng.js";
 import { R, SOLID, TILE as T } from "../core/tiles.js";
-import { THEMES, buildScenery, drawBackground } from "./scenery.js";
+import { THEMES, buildScenery, drawBackground, mix } from "./scenery.js";
 
 const TAU = Math.PI * 2;
 
@@ -155,6 +155,67 @@ function tileNoise(c, r) {
   return ((c * 73856093) ^ (r * 19349663)) >>> 0;
 }
 
+
+// Earth: soil that darkens with depth, lit and shaded edges, pebbles, a scalloped grass lip.
+const SOIL = new Map();
+function soil(T_, depth) {
+  const key = `${T_.ground}|${depth}`;
+  let v = SOIL.get(key);
+  if (!v) {
+    v = { base: mix(T_.ground, "#1c1008", depth * 0.05), dark: mix(T_.ground2, "#0c0604", depth * 0.05), light: mix(T_.ground, "#ffe6b0", 0.16 - depth * 0.012) };
+    SOIL.set(key, v);
+  }
+  return v;
+}
+
+function drawEarth(ctx, at, solidish, c, r, x, y, T_) {
+  let depth = 0;
+  while (depth < 8 && solidish(at(c, r - 1 - depth))) depth++;
+  const col = soil(T_, depth);
+  const n = tileNoise(c, r);
+  ctx.fillStyle = col.base;
+  ctx.fillRect(x, y, T + 0.5, T + 0.5);
+  // Pebbles and roots: a few darker flecks and one lit pebble, placed by the tile's hash.
+  ctx.fillStyle = col.dark;
+  ctx.fillRect(x + (n % 20) + 3, y + ((n >> 5) % 18) + 8, 5, 3);
+  ctx.fillRect(x + ((n >> 9) % 18) + 6, y + ((n >> 13) % 12) + 16, 4, 3);
+  ctx.fillRect(x + ((n >> 3) % 22) + 2, y + ((n >> 17) % 10) + 21, 3, 2);
+  ctx.fillStyle = col.light;
+  const px = x + ((n >> 7) % 20) + 5;
+  const py = y + ((n >> 11) % 14) + 10;
+  ctx.beginPath();
+  ctx.ellipse(px, py, 3.2, 2.2, 0, 0, TAU);
+  ctx.fill();
+  // Edges against open air: lit on the left, shaded on the right and underneath.
+  if (!solidish(at(c - 1, r))) { ctx.fillStyle = "rgba(255,235,190,0.2)"; ctx.fillRect(x, y, 2, T); }
+  if (!solidish(at(c + 1, r))) { ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(x + T - 3, y, 3, T); }
+  if (!solidish(at(c, r + 1))) { ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fillRect(x, y + T - 5, T, 5); }
+  if (depth === 0) {
+    // Shadow the grass lip casts on the soil, then the lip with its hanging scallops and blades.
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(x, y + 8, T + 0.5, 3);
+    ctx.fillStyle = T_.top;
+    ctx.fillRect(x, y, T + 0.5, 8);
+    ctx.fillStyle = T_.top2;
+    for (let k = 0; k < 4; k++) {
+      const h = 2 + ((n >> (k * 3)) % 4);
+      ctx.fillRect(x + k * 8 + 1, y + 6, 6, h);
+    }
+    ctx.fillStyle = mix(T_.top, "#ffffff", 0.32);
+    ctx.fillRect(x, y, T + 0.5, 2);
+    ctx.fillStyle = T_.top;
+    for (let k = 0; k < 5; k++) {
+      const bx = x + k * 6.4 + ((n >> (k + 2)) % 3);
+      const bh = 3 + ((n >> (k * 2)) % 4);
+      ctx.beginPath();
+      ctx.moveTo(bx, y + 1);
+      ctx.lineTo(bx + 1.6, y - bh);
+      ctx.lineTo(bx + 3.2, y + 1);
+      ctx.fill();
+    }
+  }
+}
+
 function drawTiles(ctx, run, c0, c1, r0, r1, t, T_) {
   const L = run.level;
   const at = (c, r) => {
@@ -186,18 +247,7 @@ function drawTiles(ctx, run, c0, c1, r0, r1, t, T_) {
       const y = r * T;
       if (ch === "#" || ch === "F") {
         if (ch === "F") ctx.globalAlpha = inFake(c, r) || inFake(c - 1, r) || inFake(c + 1, r) ? 0.45 : 1;
-        ctx.fillStyle = T_.ground;
-        ctx.fillRect(x, y, T + 0.5, T + 0.5);
-        const n = tileNoise(c, r);
-        ctx.fillStyle = T_.ground2;
-        ctx.fillRect(x + (n % 20) + 3, y + ((n >> 5) % 18) + 6, 5, 3);
-        ctx.fillRect(x + ((n >> 9) % 18) + 6, y + ((n >> 13) % 14) + 14, 4, 3);
-        if (!solidish(at(c, r - 1))) {
-          ctx.fillStyle = T_.top;
-          ctx.fillRect(x, y, T + 0.5, 8);
-          ctx.fillStyle = T_.top2;
-          for (let k = 0; k < 4; k++) ctx.fillRect(x + k * 8 + (n % 4), y + 7, 4, 3);
-        }
+        drawEarth(ctx, at, solidish, c, r, x, y, T_);
         ctx.globalAlpha = 1;
       } else if (ch === "/" || ch === "\\") {
         ctx.fillStyle = T_.ground;
