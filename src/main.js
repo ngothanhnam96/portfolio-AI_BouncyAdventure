@@ -12,6 +12,7 @@ import { createView, draw, react, resize, startLevel } from "./ui/render.js";
 import { THEMES } from "./ui/scenery.js";
 import { load, save } from "./ui/storage.js";
 import { icon, mountIcons } from "./ui/icons.js";
+import { paintWorldArt, startTitleScene } from "./ui/titlescene.js";
 
 mountIcons();
 
@@ -56,6 +57,7 @@ function renderTitle() {
     : "";
   $("name-input").value = progress.name;
   show("title");
+  startTitleScene($("title-scene"), { isShown: () => !$("title").hidden, reduced: reducedMotion });
 }
 
 function renderMap() {
@@ -69,6 +71,7 @@ function renderMap() {
     const levels = LEVELS.filter((l) => l.world === w.id);
     const firstOpen = isUnlocked(progress, LEVELS.indexOf(levels[0]));
     return `<article class="world${firstOpen ? "" : " locked"}" style="--w1:${th.sky[1]};--w2:${th.sky[0]}">
+      <canvas class="world-art" data-theme="${w.theme}" aria-hidden="true"></canvas>
       <span class="region">${esc(w.region)}</span>
       <h3>${esc(w.name)}</h3>
       <p>${esc(w.story)}</p>
@@ -87,6 +90,7 @@ function renderMap() {
   }).join("");
   for (const b of document.querySelectorAll(".lv:not(:disabled)")) b.onclick = () => play(b.dataset.level);
   show("map");
+  for (const c of document.querySelectorAll(".world-art")) paintWorldArt(c, c.dataset.theme);
 }
 
 // ----------------------------------------------------------------------------- playing

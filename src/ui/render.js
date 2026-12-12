@@ -168,7 +168,7 @@ function soil(T_, depth) {
   return v;
 }
 
-function drawEarth(ctx, at, solidish, c, r, x, y, T_) {
+export function drawEarth(ctx, at, solidish, c, r, x, y, T_) {
   let depth = 0;
   while (depth < 8 && solidish(at(c, r - 1 - depth))) depth++;
   const col = soil(T_, depth);
