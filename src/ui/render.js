@@ -57,12 +57,12 @@ export function startLevel(view, run) {
 
 // ----------------------------------------------------------------------------- effects
 
-function burst(view, x, y, n, color, speed = 160, life = 0.6, gravity = 500, size = 3) {
+function burst(view, x, y, n, color, speed = 160, life = 0.6, gravity = 500, size = 3, glow = false) {
   const r = view.random;
   for (let i = 0; i < n; i++) {
     const a = r() * TAU;
     const s = speed * (0.3 + r() * 0.7);
-    view.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.3, life, max: life, color, gravity, size: size * (0.6 + r() * 0.8) });
+    view.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.3, life, max: life, color, gravity, glow, size: size * (0.6 + r() * 0.8) });
   }
 }
 
@@ -88,22 +88,24 @@ export function react(view, ev, run, shakeOn) {
         break;
       case "pad":
         view.squash = -0.45;
-        burst(view, e.x, e.y, 14, "#ffd27a", 220, 0.5, 300, 3);
+        burst(view, e.x, e.y, 14, "#ffd27a", 220, 0.5, 300, 3, true);
         break;
       case "seed":
-        burst(view, e.x, e.y, 10, "#fff6c8", 140, 0.5, 0, 2.5);
+        burst(view, e.x, e.y, 10, "#fff6c8", 140, 0.5, 0, 2.5, true);
+        burst(view, e.x, e.y, 1, "#ffe9a0", 0, 0.35, 0, 26, true);
         break;
       case "secret":
-        burst(view, e.x, e.y, 30, "#ff6fae", 240, 0.9, 100, 3.5);
-        burst(view, e.x, e.y, 20, "#7fe0ff", 200, 0.9, 100, 3);
+        burst(view, e.x, e.y, 30, "#ff6fae", 240, 0.9, 100, 3.5, true);
+        burst(view, e.x, e.y, 20, "#7fe0ff", 200, 0.9, 100, 3, true);
+        burst(view, e.x, e.y, 1, "#ffd0ec", 0, 0.5, 0, 60, true);
         view.flash = 0.5;
         break;
       case "form":
-        burst(view, e.x, e.y, 22, "#ffffff", 200, 0.6, 0, 3);
+        burst(view, e.x, e.y, 22, "#ffffff", 200, 0.6, 0, 3, true);
         view.flash = 0.25;
         break;
       case "checkpoint":
-        burst(view, e.x, e.y - 30, 18, theme.accent, 160, 0.7, 200, 3);
+        burst(view, e.x, e.y - 30, 18, theme.accent, 160, 0.7, 200, 3, true);
         break;
       case "break":
         burst(view, e.x, e.y, 16, "#9a9086", 260, 0.7, 900, 4);
@@ -118,8 +120,8 @@ export function react(view, ev, run, shakeOn) {
         if (shakeOn) view.cam.shake = Math.max(view.cam.shake, 10);
         break;
       case "finish":
-        burst(view, e.x, e.y, 40, theme.accent, 300, 1.2, 200, 4);
-        burst(view, e.x, e.y, 30, "#fff6c8", 260, 1.2, 200, 3);
+        burst(view, e.x, e.y, 40, theme.accent, 300, 1.2, 200, 4, true);
+        burst(view, e.x, e.y, 30, "#fff6c8", 260, 1.2, 200, 3, true);
         break;
       default:
     }
@@ -786,6 +788,7 @@ export function draw(view, run, dt, t) {
   drawContactShadow(ctx, run);
   drawHero(ctx, view, run, t);
   for (const q of view.particles) {
+    if (q.glow) continue;
     const k = Math.max(0, q.life / q.max);
     ctx.globalAlpha = Math.min(1, k * 1.4);
     ctx.fillStyle = q.color;
@@ -793,6 +796,23 @@ export function draw(view, run, dt, t) {
     ctx.arc(q.x, q.y, (q.size / 2) * (0.45 + 0.55 * k), 0, TAU);
     ctx.fill();
   }
+  // Sparkles are light, not paint: each is a soft halo added over the scene.
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const q of view.particles) {
+    if (!q.glow) continue;
+    const k = Math.max(0, q.life / q.max);
+    const r = Math.max(1, q.size * (0.45 + 0.55 * k)) * 1.7;
+    const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+    g.addColorStop(0, q.color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = Math.min(1, k * 1.2) * 0.85;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
   ctx.globalAlpha = 1;
   for (const f of view.floaters ?? []) {
     const look = floaterLook(f.age);
