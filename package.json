@@ -1,0 +1,16 @@
+{
+  "name": "buoi-nay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bưởi Nảy - a browser bouncing-ball platformer across Vietnam, from Sa Pa to Mũi Cà Mau. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "solve": "node scripts/solve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

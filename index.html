@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bưởi Nảy · Hành trình ba miền</title>
+  <meta name="description" content="Bưởi Nảy: trò chơi nảy bóng trên trình duyệt. Một quả bưởi lăn từ Sa Pa về Mũi Cà Mau, qua ruộng bậc thang, phố cổ và sông nước miền Tây.">
+  <meta name="theme-color" content="#1b2a1f">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="title" class="screen">
+      <div class="title-card">
+        <div class="hero-logo" aria-hidden="true"><span class="ball"><span class="leaf"></span><span class="face"></span></span><span class="shadow"></span></div>
+        <h1>Bưởi <span>Nảy</span></h1>
+        <p class="sub">Hành trình ba miền · Sa Pa → Mũi Cà Mau</p>
+        <p class="story">Mâm ngũ quả của bà ngoại ở Cà Mau còn thiếu đúng một quả bưởi. Bé Bưởi lăn khỏi xe hàng ở chợ Sa Pa và quyết tâm tự nảy về nhà kịp Tết!</p>
+        <p id="greeting" class="greeting"></p>
+        <label class="name-field">Tên của bạn <input id="name-input" maxlength="16" autocomplete="nickname" placeholder="Nhập tên…"></label>
+        <div class="actions">
+          <button class="btn primary big" id="play-btn">▶ Chơi</button>
+          <button class="btn" id="howto-btn">❓ Cách chơi</button>
+          <button class="btn" id="settings-btn">⚙ Cài đặt</button>
+        </div>
+      </div>
+      <footer class="foot">Vẽ hoàn toàn bằng code trên canvas, âm thanh tổng hợp bằng WebAudio. Không cần cài đặt.</footer>
+    </section>
+
+    <section id="map" class="screen" hidden>
+      <header class="map-head">
+        <button class="icon-btn" id="map-back" aria-label="Về màn hình chính">←</button>
+        <h2>Bản đồ hành trình</h2>
+        <div id="totals" class="totals"></div>
+      </header>
+      <div id="worlds" class="worlds"></div>
+    </section>
+
+    <section id="play" class="screen" hidden>
+      <div class="hud">
+        <button class="icon-btn" id="pause-btn" aria-label="Tạm dừng">⏸</button>
+        <strong id="hud-name" class="hud-name"></strong>
+        <span class="hud-item" title="Thời gian / thời gian chuẩn">⏱ <b id="hud-time">0:00.0</b><small id="hud-par"></small></span>
+        <span class="hud-item" title="Hạt sen">🌰 <b id="hud-seeds">0/0</b></span>
+        <span class="hud-item" title="Số lần ngã">💫 <b id="hud-deaths">0</b></span>
+        <span class="hud-item form" id="hud-form" title="Hình dạng hiện tại">Bưởi</span>
+      </div>
+      <div class="stage">
+        <canvas id="canvas" aria-label="Màn chơi"></canvas>
+        <div id="banner" class="banner" aria-live="polite"></div>
+      </div>
+      <div id="touch" class="touch" hidden>
+        <div class="pad-left">
+          <button class="tbtn" data-key="left" aria-label="Sang trái">◀</button>
+          <button class="tbtn" data-key="right" aria-label="Sang phải">▶</button>
+        </div>
+        <div class="pad-right">
+          <button class="tbtn small" data-key="down" aria-label="Xuống">▼</button>
+          <button class="tbtn jump" data-key="jump" aria-label="Nảy">⤒</button>
+        </div>
+      </div>
+      <p class="keys-hint">← → lăn · Space / ↑ nảy (giữ lâu nảy cao) · ↓ xuống khỏi gờ tre · P tạm dừng</p>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" id="modal-body" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
