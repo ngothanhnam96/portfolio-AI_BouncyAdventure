@@ -1,4 +1,18 @@
-# 🟢 Bưởi Nảy — Bouncy Adventure
+<p align="center">
+  <img src="docs/banner.svg" alt="Bưởi Nảy" width="100%">
+</p>
+
+<p align="center">
+  <b>A bouncing-ball platformer across Việt Nam. Help a little pomelo get Grandma's Tết fruit home.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-54%20passing-3f9a2f?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/play1.png" alt="Bé Bưởi bouncing over the terraces of Bản Cát Cát" width="88%">
+</p>
 
 A bouncing-ball platformer for the browser, set across Việt Nam. Bé Bưởi, a little pomelo,
 falls off a market cart in Sa Pa. Grandma's Tết fruit tray (mâm ngũ quả) in Cà Mau is missing
@@ -7,6 +21,15 @@ towns and mountain passes of the centre, and the rivers of the Mekong Delta.
 
 Zero dependencies, no build step, no image or audio files. Every tile, background, character
 and effect is drawn on a canvas from code, and every sound is synthesised with WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/play1.png" alt="Bản Cát Cát"><br><b>Bản Cát Cát</b><br><sub>The first stage, among the terraced hills of Sa Pa.</sub></td>
+    <td width="50%"><img src="docs/screens/play2.png" alt="Bounce and time it"><br><b>Bounce and time it</b><br><sub>Hold the jump to bounce higher.</sub></td>
+  </tr>
+</table>
 
 ## The journey
 
